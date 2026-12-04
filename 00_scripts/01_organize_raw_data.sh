@@ -25,7 +25,6 @@ done
 # ---- 2024 run B
 if [ -z "$ANALYSIS_4900418_MARKER" ]; then
   echo "================================================================"
-  echo "ANALYSIS_4900418_MARKER non défini dans 00_config.sh."
   echo "Longueur de la 1ère lecture R1 de quelques fichiers (pour identifier le marqueur) :"
   for f in $(ls "$RAW"/Analysis_4900418/*_R1_001.fastq.gz | head -3); do
     echo "$(basename "$f") : $(zcat "$f" | sed -n 2p | awk '{print length($0)}') pb"
