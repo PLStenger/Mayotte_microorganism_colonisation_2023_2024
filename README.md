@@ -38,3 +38,7 @@ For install QIIME2, please refer to http://qiime.org/install/install.html
 
 Run each script with `bash script.sh 2>&1 | tee logs/script.log`.
 
+or
+
+`time nohup bash 01_organize_raw_data.sh &> 01_organize_raw_data.out`
+
