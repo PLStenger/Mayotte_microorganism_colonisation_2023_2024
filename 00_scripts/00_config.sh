@@ -52,3 +52,10 @@ list_batches() { local d; for d in "$ORG"/*/"$1"; do [ -d "$d" ] && basename "$(
 BATCH_C=2024_C
 EXCLUDE_FROM_MAIN=(2024_C)     # batches exclus des analyses principales (vide () pour tout inclure)
 DEPTH_REPRO=0                  # profondeur de raréfaction pour la comparaison reseq (script 12)
+
+
+export NOPRIMER=$BASE/02b_primer_removed
+NO_CUTADAPT_BATCHES=()     # mettre (2023) si starts.txt montre que les amorces 2023 sont déjà retirées
+# Amorces biologiques (sans adaptateurs). Vide = non confirmé
+declare -A PRIMER_F=([16S]=CCTACGGGNGGCWGCAG [18S]=GTGYCAGCMGCCGCGGTAA [ITS]=GCATCGATGAAGAACGCAGC [TUFA]="")
+declare -A PRIMER_R=([16S]=GACTACHVGGGTATCTAATCC [18S]="" [ITS]=TCCTCCGCTTATTGATATGC [TUFA]="")
