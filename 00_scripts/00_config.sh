@@ -34,8 +34,8 @@ declare -A SUFFIX2024=([16S]=v34 [ITS]=its2 [TUFA]=tufa [18S]=v4)
 declare -A DIR2023=([16S]=V34 [ITS]=ITS2_custom [TUFA]=tufA [18S]=18SV4)
 
 # Analysis_4900418 : fichiers SANS suffixe de marqueur (ex: ae-ba-1-24-03-24_S354_L002_R1_001.fastq.gz)
-# -> renseigner le marqueur correspondant (16S, ITS, TUFA ou 18S) après vérification (voir 01_organize_raw_data.sh)
-ANALYSIS_4900418_MARKER=""
+# -> C'est du TufA
+ANALYSIS_4900418_MARKER="TUFA"
 
 # Profondeurs de rarefaction : à renseigner APRES 08_qiime2_rarefaction_PE.sh (0 = non défini)
 declare -A DEPTH=([16S]=0 [ITS]=0 [TUFA]=0 [18S]=0)
