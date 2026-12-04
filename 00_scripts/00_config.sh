@@ -26,7 +26,10 @@ THREADS=8
 
 # Marqueurs (noms de dossiers identiques au pipeline 2023)
 #   16S = V34 (341F/805R) | 18S = 18S V4 | ITS = ITS2 | TUFA = tufA
-MARKERS=(16S ITS TUFA 18S)
+#MARKERS=(16S ITS TUFA 18S)
+MARKERS=(16S TUFA)
+
+has() { [[ " ${MARKERS[*]} " == *" $1 "* ]]; }
 
 # Suffixe des fichiers 2024 de l'Analysis_4833058 pour chaque marqueur
 declare -A SUFFIX2024=([16S]=v34 [ITS]=its2 [TUFA]=tufa [18S]=v4)
