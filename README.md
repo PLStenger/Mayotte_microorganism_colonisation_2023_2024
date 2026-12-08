@@ -46,8 +46,11 @@ or
 or
 
 `nohup bash 05_qiime2_import_PE.sh > 05_qiime2_import_PE.out 2>&1 &`
+
 `jobs                       # jobs lancés depuis ce terminal ([1] Running ...)`
+
 `ps -p 2181690              # affiche le processus s'il tourne (rien s'il est terminé)`
+
 `ps aux | grep 05_qiime2 | grep -v grep`
 
 
