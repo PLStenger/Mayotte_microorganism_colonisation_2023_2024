@@ -25,10 +25,10 @@ for M in "${MARKERS[@]}"; do
   cd "$QIIME/$M"; mkdir -p taxonomy export/taxonomy
   case $M in
     16S) mkdir -p taxonomy/16S; for S in RepSeq ConRepSeq RarRepSeq; do sk "$R/Classifier_16S.qza" $S 16S; done; post 16S 16S ;;
-    18S) mkdir -p taxonomy/18S; for S in RepSeq ConRepSeq RarRepSeq; do sk "$R/Classifier_18S.qza" $S 18S; done; post 18S 18S ;;
-    ITS) mkdir -p taxonomy/ITS_UNITE taxonomy/ITS_NCBI
-         for S in RepSeq ConRepSeq RarRepSeq; do sk "$R/Classifier_ITS_UNITE.qza" $S ITS_UNITE; vs ITS $S ITS_NCBI; done
-         post ITS_UNITE ITS; post ITS_NCBI ITS ;;
+    ITS23|ITS24) mkdir -p taxonomy/${M}_UNITE taxonomy/${M}_NCBI
+         for S in RepSeq ConRepSeq RarRepSeq; do sk "$R/Classifier_ITS_UNITE.qza" $S ${M}_UNITE; vs ITS $S ${M}_NCBI; done
+         post ${M}_UNITE $M; post ${M}_NCBI $M ;;
+    18S23|18S24) mkdir -p taxonomy/$M; for S in RepSeq ConRepSeq RarRepSeq; do sk "$R/Classifier_$M.qza" $S $M; done; post $M $M ;;
     TUFA) mkdir -p taxonomy/TUFA; for S in RepSeq ConRepSeq RarRepSeq; do vs TUFA $S TUFA; done; post TUFA TUFA ;;
   esac
 done
