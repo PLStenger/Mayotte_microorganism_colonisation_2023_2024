@@ -52,8 +52,8 @@ for M in "${MARKERS[@]}"; do
     qiime feature-table summarize --i-table core/$T.qza --m-sample-metadata-file "$METADATA" --o-visualization visual/$T.qzv
   done
   for S in RepSeq NegRepSeq; do qiime feature-table tabulate-seqs --i-data core/$S.qza --o-visualization visual/$S.qzv; done
-  [ -f core/HitNegCtrl.qza ] && qiime feature-table tabulate-seqs --i-data core/HitNegCtrl.qza --o-visualization visual/HitNegCtrl.qzv
-
+  [ -f core/HitNegCtrl.qza ] && try qiime feature-table tabulate-seqs --i-data core/HitNegCtrl.qza --o-visualization visual/HitNegCtrl.qzv
+  
   for A in Table ConTable NegTable NegRepSeq RepSeq ConRepSeq HitNegCtrl; do
     [ -f core/$A.qza ] && qiime tools export --input-path core/$A.qza --output-path export/core/$A
   done
