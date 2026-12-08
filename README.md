@@ -25,6 +25,7 @@ For install QIIME2, please refer to http://qiime.org/install/install.html
 | 0 | `00_config.sh` | paths, envs conda, markers, depths |
 | 1 | `01_organize_raw_data.sh` | links 2023 + 2024 |
 | 2 | `02_quality_check_by_FastQC.sh` | FastQC + MultiQC raw reads |
+| 2b | `02b_cutadapt_primers.sh` |cutadapt |
 | 3 | `03_trimmomatic_q30.sh` | same parameters as in 2023 |
 | 4 | `04_check_quality_of_cleaned_data.sh` | |
 | 5 | `05_qiime2_import_PE.sh` | manifests + metadata 2023+2024 |
