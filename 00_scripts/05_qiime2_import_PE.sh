@@ -72,8 +72,8 @@ EOF
 
 for M in "${MARKERS[@]}"; do
   for B in $(list_batches "$M"); do
-    python "$DB/make_manifest.py" "$B" "$CLEAN/$M/$B" "$OLD/98_database_files/manifest_$M" "$DB/manifest_${M}_$B"
-    D=$QIIME/$M/$B; mkdir -p "$D"/{core,visual,export}
+python "$DB/make_manifest.py" "$B" "$CLEAN/$M/$B" "$OLD/98_database_files/manifest_${OLDMARKER[$M]:-$M}" "$DB/manifest_${M}_$B"
+python "$DB/make_metadata.py" "$M" "$OLD/98_database_files/sample-metadata_${OLDMARKER[$M]:-$M}.tsv" "$DB"    D=$QIIME/$M/$B; mkdir -p "$D"/{core,visual,export}
     qiime tools import --type 'SampleData[PairedEndSequencesWithQuality]' \
       --input-path "$DB/manifest_${M}_$B" --output-path "$D/core/demux.qza" \
       --input-format PairedEndFastqManifestPhred33V2
