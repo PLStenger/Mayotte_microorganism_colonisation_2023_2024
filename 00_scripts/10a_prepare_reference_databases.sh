@@ -22,8 +22,24 @@ if [ ! -s silva-ssu-nr99-seqs-derep.qza ]; then
     --o-dereplicated-sequences silva-ssu-nr99-seqs-derep.qza --o-dereplicated-taxa silva-ssu-nr99-tax-derep.qza
 fi
 # 18S : full-length
-[ -s Classifier_18S.qza ] || qiime feature-classifier fit-classifier-naive-bayes \
-  --i-reference-reads silva-ssu-nr99-seqs-derep.qza --i-reference-taxonomy silva-ssu-nr99-tax-derep.qza --o-classifier Classifier_18S.qza
+if has 18S23 && [ ! -s Classifier_18S23.qza ]; then
+  qiime feature-classifier extract-reads --i-sequences silva-ssu-nr99-seqs-derep.qza \
+    --p-f-primer GTGCCAGCMGCCGCGGTAA --p-r-primer TTGGYRAATGCTTTCGC --p-n-jobs 4 --p-read-orientation forward \
+    --o-reads silva-515f-951r.qza
+  qiime rescript dereplicate --i-sequences silva-515f-951r.qza --i-taxa silva-ssu-nr99-tax-derep.qza --p-mode uniq \
+    --o-dereplicated-sequences silva-515f-951r-uniq.qza --o-dereplicated-taxa silva-515f-951r-tax-uniq.qza
+  qiime feature-classifier fit-classifier-naive-bayes --i-reference-reads silva-515f-951r-uniq.qza \
+    --i-reference-taxonomy silva-515f-951r-tax-uniq.qza --o-classifier Classifier_18S23.qza
+fi
+if has 18S24 && [ ! -s Classifier_18S24.qza ]; then
+  qiime feature-classifier extract-reads --i-sequences silva-ssu-nr99-seqs-derep.qza \
+    --p-f-primer GTGYCAGCMGCCGCGGTAA --p-r-primer GGACTACNVGGGTWTCTAAT --p-n-jobs 4 --p-read-orientation forward \
+    --o-reads silva-515f-806r.qza
+  qiime rescript dereplicate --i-sequences silva-515f-806r.qza --i-taxa silva-ssu-nr99-tax-derep.qza --p-mode uniq \
+    --o-dereplicated-sequences silva-515f-806r-uniq.qza --o-dereplicated-taxa silva-515f-806r-tax-uniq.qza
+  qiime feature-classifier fit-classifier-naive-bayes --i-reference-reads silva-515f-806r-uniq.qza \
+    --i-reference-taxonomy silva-515f-806r-tax-uniq.qza --o-classifier Classifier_18S24.qza
+fi
 # 16S : V3-V4 (341F CCTACGGGNGGCWGCAG / 805R GACTACHVGGGTATCTAATCC, amorces Microsynth)
 if [ ! -s Classifier_16S.qza ]; then
   qiime feature-classifier extract-reads --i-sequences silva-ssu-nr99-seqs-derep.qza \
