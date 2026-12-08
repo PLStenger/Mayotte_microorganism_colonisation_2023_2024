@@ -28,14 +28,18 @@ THREADS=8
 #   16S = V34 (341F/805R) | 18S = 18S V4 | ITS = ITS2 | TUFA = tufA
 #MARKERS=(16S ITS TUFA 18S)
 #MARKERS=(16S TUFA)
-MARKERS=(TUFA)
+#MARKERS=(TUFA)
 
 has() { [[ " ${MARKERS[*]} " == *" $1 "* ]]; }
 
-# Suffixe des fichiers 2024 de l'Analysis_4833058 pour chaque marqueur
-declare -A SUFFIX2024=([16S]=v34 [ITS]=its2 [TUFA]=tufa [18S]=v4)
-# Dossiers 2023 (01_raw_data/<dossier>/2_Filtered/Original_reads)
-declare -A DIR2023=([16S]=V34 [ITS]=ITS2_custom [TUFA]=tufA [18S]=18SV4)
+MARKERS=(16S TUFA ITS23 ITS24 18S23 18S24)         
+declare -A DIR2023=([16S]=V34 [TUFA]=tufA [ITS23]=ITS2_custom [18S23]=18SV4)
+declare -A SUFFIX2024=([16S]=v34 [TUFA]=tufa [ITS24]=its2 [18S24]=v4)
+declare -A OLDMARKER=([16S]=16S [TUFA]=TUFA [ITS23]=ITS [18S23]=18S)   # nom dans le pipeline 2023
+declare -A DEPTH=([16S]=0 [TUFA]=0 [ITS23]=0 [ITS24]=0 [18S23]=0 [18S24]=0)
+
+declare -A PRIMER_F=([16S]=CCTACGGGNGGCWGCAG [TUFA]="" [ITS23]=GTGARTCATCGARTCTTTG [ITS24]=GCATCGATGAAGAACGCAGC [18S23]=GTGCCAGCMGCCGCGGTAA [18S24]=GTGYCAGCMGCCGCGGTAA)
+declare -A PRIMER_R=([16S]=GACTACHVGGGTATCTAATCC [TUFA]="" [ITS23]=TCCTCCGCTTATTGATATGC [ITS24]=TCCTCCGCTTATTGATATGC [18S23]=TTGGYRAATGCTTTCGC [18S24]=GGACTACNVGGGTWTCTAAT)
 
 # Analysis_4900418 : fichiers SANS suffixe de marqueur (ex: ae-ba-1-24-03-24_S354_L002_R1_001.fastq.gz)
 # -> C'est du TufA
