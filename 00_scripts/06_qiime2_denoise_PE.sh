@@ -29,7 +29,7 @@ for M in "${MARKERS[@]}"; do
 
   # ---- filtre de contamination (séquences exactes, comme 2023)
   CF=$CONTAM/contamination_seq_$M.fasta
-  [ ! -f "$CF" ] && [ -f "$OLD/99_contamination/contamination_seq_$M.fasta" ] && cp "$OLD/99_contamination/contamination_seq_$M.fasta" "$CF"
+  [ ! -f "$CF" ] && [ -f "$OLD/99_contamination/contamination_seq_${OLDMARKER[$M]:-$M}.fasta" ] && cp "$OLD/99_contamination/contamination_seq_${OLDMARKER[$M]:-$M}.fasta" "$CF"
   if [ -f "$CF" ]; then
     qiime tools import --input-path "$CF" --output-path "$CONTAM/contamination_seq_$M.qza" --type 'FeatureData[Sequence]'
     qiime quality-control exclude-seqs --i-query-sequences core/RepSeq.qza \
