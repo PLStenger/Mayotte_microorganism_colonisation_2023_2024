@@ -36,8 +36,8 @@ EOF
 cat > "$DB/make_metadata.py" <<'EOF'
 import sys, os, glob, pandas as pd
 M, old_meta, db = sys.argv[1:4]
-old = pd.read_csv(old_meta, sep='\t', dtype=str)
-if str(old.iloc[0, 0]).startswith('#q2:types'): old = old.iloc[1:]
+old = pd.read_csv(old_meta, sep='\t', dtype=str) if os.path.exists(old_meta) else pd.DataFrame(columns=['SampleID'])
+if len(old) and str(old.iloc[0, 0]).startswith('#q2:types'): old = old.iloc[1:]
 old = old.rename(columns={old.columns[0]: 'SampleID'})
 old['Year'] = '2023'; old['Batch'] = '2023'
 old['SeqYear'] = '2023'; old['SampleType'] = 'original'; old['PairID'] = 'none'
@@ -71,14 +71,17 @@ print(M, len(df), 'échantillons dans les métadonnées', file=sys.stderr)
 EOF
 
 for M in "${MARKERS[@]}"; do
-  for B in $(list_batches "$M"); do
-python "$DB/make_manifest.py" "$B" "$CLEAN/$M/$B" "$OLD/98_database_files/manifest_${OLDMARKER[$M]:-$M}" "$DB/manifest_${M}_$B"
-python "$DB/make_metadata.py" "$M" "$OLD/98_database_files/sample-metadata_${OLDMARKER[$M]:-$M}.tsv" "$DB"    D=$QIIME/$M/$B; mkdir -p "$D"/{core,visual,export}
+  BATCHES=$(list_batches "$M")
+  [ -z "$BATCHES" ] && { echo "SKIP $M : aucun batch (relancer 01_organize_raw_data.sh)"; continue; }
+  OLDM=${OLDMARKER[$M]:-$M}
+  for B in $BATCHES; do
+    python "$DB/make_manifest.py" "$B" "$CLEAN/$M/$B" "$OLD/98_database_files/manifest_$OLDM" "$DB/manifest_${M}_$B"
+    D=$QIIME/$M/$B; mkdir -p "$D"/{core,visual,export}
     qiime tools import --type 'SampleData[PairedEndSequencesWithQuality]' \
       --input-path "$DB/manifest_${M}_$B" --output-path "$D/core/demux.qza" \
       --input-format PairedEndFastqManifestPhred33V2
     qiime demux summarize --i-data "$D/core/demux.qza" --o-visualization "$D/visual/demux.qzv"
     qiime tools export --input-path "$D/visual/demux.qzv" --output-path "$D/export/visual/demux"
   done
-  python "$DB/make_metadata.py" "$M" "$OLD/98_database_files/sample-metadata_$M.tsv" "$DB"
+  python "$DB/make_metadata.py" "$M" "$OLD/98_database_files/sample-metadata_$OLDM.tsv" "$DB"
 done
