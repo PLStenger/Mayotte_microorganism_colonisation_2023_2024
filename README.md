@@ -39,6 +39,10 @@ For install QIIME2, please refer to http://qiime.org/install/install.html
 
 Run each script with `bash script.sh 2>&1 | tee logs/script.log`.
 
+
+    cd Mayotte_microorganism_colonisation_2023_2024
+    for m in 16S ITS23 ITS24 18S23 18S24 TUFA; do for b in 02b_primer_removed/$m/*; do echo "== $b"; grep -h "Pairs written $b/*.cutadapt.log | head -2; done; done
+
 or
 
 `time nohup bash 01_organize_raw_data.sh &> 01_organize_raw_data.out`
