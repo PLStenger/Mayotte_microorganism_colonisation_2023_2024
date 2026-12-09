@@ -46,9 +46,6 @@ declare -A PRIMER_R=([16S]=GACTACHVGGGTATCTAATCC [TUFA]="" [ITS23]=TCCTCCGCTTATT
 # -> C'est du TufA
 ANALYSIS_4900418_MARKER="TUFA"
 
-# Profondeurs de rarefaction : à renseigner APRES 08_qiime2_rarefaction_PE.sh (0 = non défini)
-declare -A DEPTH=([16S]=0 [ITS]=0 [TUFA]=0 [18S]=0)
-
 # Versions des bases de référence
 SILVA_VERSION=138.2
 UNITE_DIR=$DB/UNITE_10.2     # contenu de la release QIIME "Fungi" UNITE 10.2 (20.11.2026), à télécharger
@@ -66,5 +63,3 @@ DEPTH_REPRO=0                  # profondeur de raréfaction pour la comparaison 
 export NOPRIMER=$BASE/02b_primer_removed
 NO_CUTADAPT_BATCHES=()     # mettre (2023) si starts.txt montre que les amorces 2023 sont déjà retirées
 # Amorces biologiques (sans adaptateurs). Vide = non confirmé
-declare -A PRIMER_F=([16S]=CCTACGGGNGGCWGCAG [18S]=GTGYCAGCMGCCGCGGTAA [ITS]=GCATCGATGAAGAACGCAGC [TUFA]="")
-declare -A PRIMER_R=([16S]=GACTACHVGGGTATCTAATCC [18S]="" [ITS]=TCCTCCGCTTATTGATATGC [TUFA]="")
