@@ -8,7 +8,7 @@ conda_activate "$TRIMMOMATIC_ENV"
 
 for M in "${MARKERS[@]}"; do
   for B in $(list_batches "$M"); do
-    IN=$ORG/$B/$M; OUT=$CLEAN/$M/$B; mkdir -p "$OUT"
+    IN=$NOPRIMER/$M/$B; OUT=$CLEAN/$M/$B; mkdir -p "$OUT"
     for R1 in "$IN"/*_R1_001.fastq.gz; do
       R2=${R1/_R1_001.fastq.gz/_R2_001.fastq.gz}
       b=$(basename "$R1")
