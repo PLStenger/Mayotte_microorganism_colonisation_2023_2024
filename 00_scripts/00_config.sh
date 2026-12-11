@@ -32,7 +32,8 @@ THREADS=8
 
 has() { [[ " ${MARKERS[*]} " == *" $1 "* ]]; }
 
-MARKERS=(16S TUFA ITS23 ITS24 18S23 18S24)         
+MARKERS=(16S TUFA ITS23 ITS24 18S23 18S24)  
+if [ -n "${ONLY_MARKERS:-}" ]; then read -r -a MARKERS <<< "$ONLY_MARKERS"; fi
 #MARKERS=(TUFA)         
 declare -A DIR2023=([16S]=V34 [TUFA]=tufA [ITS23]=ITS2_custom [18S23]=18SV4)
 declare -A SUFFIX2024=([16S]=v34 [TUFA]=tufa [ITS24]=its2 [18S24]=v4)
