@@ -14,8 +14,8 @@ for M in "${MARKERS[@]}"; do
         R2=${R1/_R1_001.fastq.gz/_R2_001.fastq.gz}; b=$(basename "$R1")
         [ -s "$OUT/$b" ] && continue
         [ -z "$(zcat "$R1" | head -c1)" ] && { echo "SKIP (vide): $R1"; continue; }
-        cutadapt -j "$THREADS" -a "G{20}" -A "G{20}" -O 20 -m 50 \
-          -o "$OUT/$b" -p "$OUT/$(basename "$R2")" "$R1" "$R2" > "$OUT/${b%_R1_001.fastq.gz}.cutadapt.log"
+        cutadapt -j "$THREADS" -u 5 -U 5 -a "G{20}" -A "G{20}" -O 20 -m 50 \
+        -o "$OUT/$b" -p "$OUT/$(basename "$R2")" "$R1" "$R2" > "$OUT/${b%_R1_001.fastq.gz}.cutadapt.log"
       done
       continue
     fi
