@@ -51,10 +51,18 @@ or
 
 `nohup bash 05_qiime2_import_PE.sh > 05_qiime2_import_PE.out 2>&1 &`
 
-`jobs                       # jobs lancés depuis ce terminal ([1] Running ...)`
+# Pour savoir ou en est le job:
 
-`ps -p 2181690              # affiche le processus s'il tourne (rien s'il est terminé)`
 
-`ps aux | grep 05_qiime2 | grep -v grep`
+    jobs                       # jobs lancés depuis ce terminal ([1] Running ...)
+    ps -p 2181690              # affiche le processus s'il tourne (rien s'il est terminé)
+    ps aux | grep 05_qiime2 | grep -v grep
+
+# Exemple de lancement pour TUFA seulement:
+    cd Mayotte_microorganism_colonisation_2023_2024/00_scripts
+    ONLY_MARKERS="TUFA" nohup bash 02b_cutadapt_primers.sh > 02b_cutadapt_primers_TUFA.out 2>&1 &
+
+# Pour enchaîner la suite, la variable est transmise aux scripts lancés dans le même bash -c :
+    ONLY_MARKERS="TUFA" nohup bash -c 'bash 03_trimmomatic_q30.sh > 03_trimmomatic_q30_TUFA.out 2>&1; bash 05_qiime2_import_PE.sh > 05_qiime2_import_PE_TUFA.out 2>&1; bash 06_qiime2_denoise_PE.sh > 06_qiime2_denoise_PE_TUFA.out 2>&1' &
 
 
