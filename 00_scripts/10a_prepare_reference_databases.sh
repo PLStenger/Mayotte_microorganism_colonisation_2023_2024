@@ -7,7 +7,7 @@
 #   ITS  : NCBI (vsearch)                                            -> NCBI_ITS_seqs.qza / NCBI_ITS_tax.qza
 #   TUFA : NCBI (vsearch)                                            -> NCBI_TUFA_seqs.qza / NCBI_TUFA_tax.qza
 # Chaque bloc est ignoré si son fichier final existe déjà (script relançable sans risque).
-# Variable optionnelle : UNITE_VERSIONS="10.2 10.0" (versions essayées dans l'ordre pour le téléchargement RESCRIPt)
+# Variable optionnelle : UNITE_VERSIONS="2025-02-19 2024-04-04" (dates de release UNITE essayées dans l'ordre par RESCRIPt ; 2025-02-19 = UNITE 10.0)
 
 source "$(dirname "$0")/00_config.sh"
 conda_activate "$QIIME2_ENV"
@@ -15,7 +15,7 @@ set -eo pipefail
 
 R="$DB/references"; mkdir -p "$R"; cd "$R"
 TMPD="${TMPDIR:-/tmp}"; mkdir -p "$TMPD"
-UNITE_VERSIONS="${UNITE_VERSIONS:-10.2 10.0}"
+UNITE_VERSIONS="${UNITE_VERSIONS:-2025-02-19 2024-04-04}"
 
 echo "== Dossier des références : $R"
 
@@ -84,7 +84,7 @@ if [ ! -s Classifier_ITS_UNITE.qza ]; then
     qiime tools import --type 'FeatureData[Taxonomy]' --input-format HeaderlessTSVTaxonomyFormat --input-path "$TX" --output-path UNITE_RawTaxo.qza
     USED="fichiers locaux de $UNITE_DIR"
   else
-    echo "   Pas de fichiers dans \$UNITE_DIR -> téléchargement RESCRIPt (versions essayées : $UNITE_VERSIONS)"
+    echo "   Pas de fichiers dans \$UNITE_DIR -> téléchargement RESCRIPt (dates de release essayées : $UNITE_VERSIONS)"
     for V in $UNITE_VERSIONS; do
       rm -rf "$TMPD/uniteDB_$V"
       if qiime rescript get-unite-data --p-version "$V" --p-taxon-group fungi --p-cluster-id dynamic \
