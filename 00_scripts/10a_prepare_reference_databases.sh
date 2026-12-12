@@ -1,16 +1,27 @@
 #!/usr/bin/env bash
-# Télécharge/construit les bases de référence récentes et ré-entraîne les classifieurs avec QIIME2 2025.7
-# (les anciens classifieurs .qza de 2021.4 / 2024.10 ne sont PAS réutilisables : versions scikit-learn différentes)
-#   16S  : SILVA $SILVA_VERSION NR99, région 341F-805R (V3-V4)
-#   18S  : SILVA $SILVA_VERSION NR99 full-length (comme en 2023)
-#   ITS  : UNITE 10.2 Fungi (20.11.2026) -> classifieur naive Bayes   + NCBI ITS (vsearch, comme 2023)
-#   TUFA : NCBI tufA (vsearch, comme 2023)
+# 10a_prepare_reference_databases.sh
+# Construit (si absents) les bases de référence et classifieurs, avec QIIME2 2025.7 :
+#   16S  : SILVA $SILVA_VERSION NR99, région 341F-805R (V3-V4)      -> Classifier_16S.qza
+#   18S  : SILVA $SILVA_VERSION NR99, 515F-951R (2023) / 515F-806R (2024) -> Classifier_18S23.qza / Classifier_18S24.qza
+#   ITS  : UNITE (dossier $UNITE_DIR si présent, sinon téléchargement RESCRIPt) -> Classifier_ITS_UNITE.qza
+#   ITS  : NCBI (vsearch)                                            -> NCBI_ITS_seqs.qza / NCBI_ITS_tax.qza
+#   TUFA : NCBI (vsearch)                                            -> NCBI_TUFA_seqs.qza / NCBI_TUFA_tax.qza
+# Chaque bloc est ignoré si son fichier final existe déjà (script relançable sans risque).
+# Variable optionnelle : UNITE_VERSIONS="10.2 10.0" (versions essayées dans l'ordre pour le téléchargement RESCRIPt)
+
 source "$(dirname "$0")/00_config.sh"
 conda_activate "$QIIME2_ENV"
-R=$DB/references; mkdir -p "$R"; cd "$R"
+set -eo pipefail
 
-# ---------------- SILVA (16S + 18S)
-if [ ! -s silva-ssu-nr99-seqs-derep.qza ]; then
+R="$DB/references"; mkdir -p "$R"; cd "$R"
+TMPD="${TMPDIR:-/tmp}"; mkdir -p "$TMPD"
+UNITE_VERSIONS="${UNITE_VERSIONS:-10.2 10.0}"
+
+echo "== Dossier des références : $R"
+
+# ---------------------------------------------------------------- SILVA (16S + 18S)
+if [ ! -s silva-ssu-nr99-seqs-derep.qza ] || [ ! -s silva-ssu-nr99-tax-derep.qza ]; then
+  echo "== SILVA $SILVA_VERSION : téléchargement et nettoyage"
   qiime rescript get-silva-data --p-version "$SILVA_VERSION" --p-target 'SSURef_NR99' \
     --o-silva-sequences silva-rna-seqs.qza --o-silva-taxonomy silva-tax.qza
   qiime rescript reverse-transcribe --i-rna-sequences silva-rna-seqs.qza --o-dna-sequences silva-seqs.qza
@@ -21,8 +32,10 @@ if [ ! -s silva-ssu-nr99-seqs-derep.qza ]; then
   qiime rescript dereplicate --i-sequences silva-seqs-filt.qza --i-taxa silva-tax.qza --p-mode uniq \
     --o-dereplicated-sequences silva-ssu-nr99-seqs-derep.qza --o-dereplicated-taxa silva-ssu-nr99-tax-derep.qza
 fi
-# 18S : full-length
-if has 18S23 && [ ! -s Classifier_18S23.qza ]; then
+
+# 18S 2023 : 515F / 951R
+if [ ! -s Classifier_18S23.qza ]; then
+  echo "== Classifieur 18S23"
   qiime feature-classifier extract-reads --i-sequences silva-ssu-nr99-seqs-derep.qza \
     --p-f-primer GTGCCAGCMGCCGCGGTAA --p-r-primer TTGGYRAATGCTTTCGC --p-n-jobs 4 --p-read-orientation forward \
     --o-reads silva-515f-951r.qza
@@ -31,7 +44,10 @@ if has 18S23 && [ ! -s Classifier_18S23.qza ]; then
   qiime feature-classifier fit-classifier-naive-bayes --i-reference-reads silva-515f-951r-uniq.qza \
     --i-reference-taxonomy silva-515f-951r-tax-uniq.qza --o-classifier Classifier_18S23.qza
 fi
-if has 18S24 && [ ! -s Classifier_18S24.qza ]; then
+
+# 18S 2024 : 515F / 806R
+if [ ! -s Classifier_18S24.qza ]; then
+  echo "== Classifieur 18S24"
   qiime feature-classifier extract-reads --i-sequences silva-ssu-nr99-seqs-derep.qza \
     --p-f-primer GTGYCAGCMGCCGCGGTAA --p-r-primer GGACTACNVGGGTWTCTAAT --p-n-jobs 4 --p-read-orientation forward \
     --o-reads silva-515f-806r.qza
@@ -40,8 +56,10 @@ if has 18S24 && [ ! -s Classifier_18S24.qza ]; then
   qiime feature-classifier fit-classifier-naive-bayes --i-reference-reads silva-515f-806r-uniq.qza \
     --i-reference-taxonomy silva-515f-806r-tax-uniq.qza --o-classifier Classifier_18S24.qza
 fi
-# 16S : V3-V4 (341F CCTACGGGNGGCWGCAG / 805R GACTACHVGGGTATCTAATCC, amorces Microsynth)
+
+# 16S : V3-V4 (341F CCTACGGGNGGCWGCAG / 805R GACTACHVGGGTATCTAATCC)
 if [ ! -s Classifier_16S.qza ]; then
+  echo "== Classifieur 16S"
   qiime feature-classifier extract-reads --i-sequences silva-ssu-nr99-seqs-derep.qza \
     --p-f-primer CCTACGGGNGGCWGCAG --p-r-primer GACTACHVGGGTATCTAATCC --p-n-jobs 4 --p-read-orientation forward \
     --o-reads silva-341f-805r.qza
@@ -51,24 +69,61 @@ if [ ! -s Classifier_16S.qza ]; then
     --i-reference-taxonomy silva-341f-805r-tax-uniq.qza --o-classifier Classifier_16S.qza
 fi
 
-# ---------------- UNITE 10.2 (ITS fungi) : téléchargement MANUEL
-# https://unite.ut.ee/repository.php -> "UNITE QIIME release for Fungi" v10.2 (20.11.2026), DOI 10.15156/BIO/3671847
-# Décompresser dans $UNITE_DIR ; on attend sh_refs_qiime_ver10_dynamic_*.fasta et sh_taxonomy_qiime_ver10_dynamic_*.txt
+# ---------------------------------------------------------------- UNITE (ITS fungi)
 if [ ! -s Classifier_ITS_UNITE.qza ]; then
-  FA=$(ls "$UNITE_DIR"/*refs_qiime*dynamic*.fasta 2>/dev/null | grep -v singleton | head -1)
-  TX=$(ls "$UNITE_DIR"/*taxonomy_qiime*dynamic*.txt 2>/dev/null | grep -v singleton | head -1)
-  if [ -z "$FA" ] || [ -z "$TX" ]; then echo "ERREUR: fichiers UNITE absents dans $UNITE_DIR (téléchargement manuel requis)"; else
-    qiime tools import --type 'FeatureData[Sequence]' --input-path "$FA" --output-path UNITE_RefSeq.qza
-    qiime tools import --type 'FeatureData[Taxonomy]' --input-format HeaderlessTSVTaxonomyFormat --input-path "$TX" --output-path UNITE_RefTaxo.qza
-    qiime feature-classifier fit-classifier-naive-bayes --i-reference-reads UNITE_RefSeq.qza --i-reference-taxonomy UNITE_RefTaxo.qza \
-      --o-classifier Classifier_ITS_UNITE.qza
+  echo "== Classifieur UNITE"
+  rm -f UNITE_RawSeq.qza UNITE_RawTaxo.qza UNITE_RefSeq.qza
+  USED=""
+  FA=$(find "${UNITE_DIR:-/nonexistent}" -type f -name 'sh_refs_qiime_ver10_dynamic_*.fasta' ! -name '*_s_*' ! -path '*developer*' 2>/dev/null | sort | tail -1 || true)
+  TX=$(find "${UNITE_DIR:-/nonexistent}" -type f -name 'sh_taxonomy_qiime_ver10_dynamic_*.txt' ! -name '*_s_*' ! -path '*developer*' 2>/dev/null | sort | tail -1 || true)
+
+  if [ -n "$FA" ] && [ -n "$TX" ]; then
+    echo "   Fichiers locaux : $FA"
+    awk '/^>/ {print; next} {print toupper($0)}' "$FA" > "$TMPD/unite_refs_upper.fasta"
+    qiime tools import --type 'FeatureData[Sequence]' --input-path "$TMPD/unite_refs_upper.fasta" --output-path UNITE_RawSeq.qza
+    qiime tools import --type 'FeatureData[Taxonomy]' --input-format HeaderlessTSVTaxonomyFormat --input-path "$TX" --output-path UNITE_RawTaxo.qza
+    USED="fichiers locaux de $UNITE_DIR"
+  else
+    echo "   Pas de fichiers dans \$UNITE_DIR -> téléchargement RESCRIPt (versions essayées : $UNITE_VERSIONS)"
+    for V in $UNITE_VERSIONS; do
+      rm -rf "$TMPD/uniteDB_$V"
+      if qiime rescript get-unite-data --p-version "$V" --p-taxon-group fungi --p-cluster-id dynamic \
+           --p-no-singletons --output-dir "$TMPD/uniteDB_$V"; then
+        cp "$TMPD/uniteDB_$V/sequences.qza" UNITE_RawSeq.qza
+        cp "$TMPD/uniteDB_$V/taxonomy.qza"  UNITE_RawTaxo.qza
+        USED="UNITE $V (RESCRIPt)"
+        break
+      else
+        echo "   Version $V indisponible via RESCRIPt, essai suivant"
+      fi
+    done
   fi
+
+  if [ ! -s UNITE_RawSeq.qza ] || [ ! -s UNITE_RawTaxo.qza ]; then
+    echo "ERREUR : impossible d'obtenir UNITE (ni fichiers locaux dans $UNITE_DIR, ni téléchargement RESCRIPt)." >&2
+    exit 1
+  fi
+
+  qiime taxa filter-seqs --i-sequences UNITE_RawSeq.qza --i-taxonomy UNITE_RawTaxo.qza \
+    --p-exclude 'Fungi_sp,mycota_sp,mycetes_sp' --o-filtered-sequences UNITE_RefSeq.qza
+  qiime feature-classifier fit-classifier-naive-bayes --i-reference-reads UNITE_RefSeq.qza \
+    --i-reference-taxonomy UNITE_RawTaxo.qza --o-classifier Classifier_ITS_UNITE.qza
+  echo "   Classifieur UNITE entraîné avec : $USED"
 fi
 
-# ---------------- NCBI (ITS hors bactéries ; tufA hors bactéries) : requêtes de 2023 (parenthèse ITS corrigée)
-[ -s NCBI_ITS_seqs.qza ] || qiime rescript get-ncbi-data \
-  --p-query '(ITS[ALL] OR its[ALL] OR Its[ALL] OR ITS2[ALL] OR Its2[ALL] OR its2[ALL]) NOT bacteria[ORGN]' \
-  --o-sequences NCBI_ITS_seqs.qza --o-taxonomy NCBI_ITS_tax.qza
-[ -s NCBI_TUFA_seqs.qza ] || qiime rescript get-ncbi-data \
-  --p-query '(tufA[ALL] OR TufA[ALL] OR TUFA[ALL] OR tufa[ALL]) NOT bacteria[ORGN]' \
-  --o-sequences NCBI_TUFA_seqs.qza --o-taxonomy NCBI_TUFA_tax.qza
+# ---------------------------------------------------------------- NCBI (ITS, tufA hors bactéries)
+if [ ! -s NCBI_ITS_seqs.qza ] || [ ! -s NCBI_ITS_tax.qza ]; then
+  echo "== NCBI ITS"
+  qiime rescript get-ncbi-data \
+    --p-query '(ITS[ALL] OR its[ALL] OR Its[ALL] OR ITS2[ALL] OR Its2[ALL] OR its2[ALL]) NOT bacteria[ORGN]' \
+    --o-sequences NCBI_ITS_seqs.qza --o-taxonomy NCBI_ITS_tax.qza
+fi
+if [ ! -s NCBI_TUFA_seqs.qza ] || [ ! -s NCBI_TUFA_tax.qza ]; then
+  echo "== NCBI tufA"
+  qiime rescript get-ncbi-data \
+    --p-query '(tufA[ALL] OR TufA[ALL] OR TUFA[ALL] OR tufa[ALL]) NOT bacteria[ORGN]' \
+    --o-sequences NCBI_TUFA_seqs.qza --o-taxonomy NCBI_TUFA_tax.qza
+fi
+
+echo "== Terminé. Références disponibles :"
+ls -l Classifier_*.qza NCBI_*_seqs.qza NCBI_*_tax.qza
