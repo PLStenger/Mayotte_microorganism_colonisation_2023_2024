@@ -81,7 +81,11 @@ if [ ! -s Classifier_ITS_UNITE.qza ]; then
     echo "   Fichiers locaux : $FA"
     awk '/^>/ {print; next} {print toupper($0)}' "$FA" > "$TMPD/unite_refs_upper.fasta"
     qiime tools import --type 'FeatureData[Sequence]' --input-path "$TMPD/unite_refs_upper.fasta" --output-path UNITE_RawSeq.qza
-    qiime tools import --type 'FeatureData[Taxonomy]' --input-format HeaderlessTSVTaxonomyFormat --input-path "$TX" --output-path UNITE_RawTaxo.qza
+
+    UNITE_TAX_CLEAN="$TMPD/unite_taxonomy_clean.txt"
+    tail -n +2 "$TX" | tr -d '\r' > "$UNITE_TAX_CLEAN"
+    
+    qiime tools import --type 'FeatureData[Taxonomy]' --input-format HeaderlessTSVTaxonomyFormat --input-path "$UNITE_TAX_CLEAN" --output-path UNITE_RawTaxo.qza
     USED="fichiers locaux de $UNITE_DIR"
   else
     echo "   Pas de fichiers dans \$UNITE_DIR -> téléchargement RESCRIPt (dates de release essayées : $UNITE_VERSIONS)"
@@ -90,7 +94,7 @@ if [ ! -s Classifier_ITS_UNITE.qza ]; then
       if qiime rescript get-unite-data --p-version "$V" --p-taxon-group fungi --p-cluster-id dynamic \
            --p-no-singletons --output-dir "$TMPD/uniteDB_$V"; then
         cp "$TMPD/uniteDB_$V/sequences.qza" UNITE_RawSeq.qza
-        cp "$TMPD/uniteDB_$V/taxonomy.qza"  UNITE_RawTaxo.qza
+        cp "$TMPD/uniteDB_$V/taxonomy.qza" UNITE_RawTaxo.qza
         USED="UNITE $V (RESCRIPt)"
         break
       else
