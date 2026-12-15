@@ -125,7 +125,7 @@ fi
 if [ ! -s NCBI_TUFA_seqs.qza ] || [ ! -s NCBI_TUFA_tax.qza ]; then
   echo "== NCBI tufA"
   qiime rescript get-ncbi-data \
-    --p-query '(tufA[ALL] OR TufA[ALL] OR TUFA[ALL] OR tufa[ALL]) NOT bacteria[ORGN]' \
+    --p-query 'tufA[Gene] NOT bacteria[ORGN]' \
     --o-sequences NCBI_TUFA_seqs.qza --o-taxonomy NCBI_TUFA_tax.qza
 fi
 
