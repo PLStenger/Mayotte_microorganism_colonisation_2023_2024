@@ -123,10 +123,22 @@ if [ ! -s NCBI_ITS_seqs.qza ] || [ ! -s NCBI_ITS_tax.qza ]; then
     --o-sequences NCBI_ITS_seqs.qza --o-taxonomy NCBI_ITS_tax.qza
 fi
 if [ ! -s NCBI_TUFA_seqs.qza ] || [ ! -s NCBI_TUFA_tax.qza ]; then
-  echo "== NCBI tufA"
-  qiime rescript get-ncbi-data \
-    --p-query 'tufA[Gene] NOT bacteria[ORGN]' \
-    --o-sequences NCBI_TUFA_seqs.qza --o-taxonomy NCBI_TUFA_tax.qza
+  echo "== NCBI tufA (par tranches de dates)"
+  PARTS=("1900/01/01:2012/12/31" "2013/01/01:2018/12/31" "2019/01/01:2020/12/31" "2021/01/01:2022/12/31" "2023/01/01:2026/12/31")
+  MERGE_SEQS=(); MERGE_TAX=(); i=0
+  for P in "${PARTS[@]}"; do
+    i=$((i+1))
+    if [ ! -s "NCBI_TUFA_seqs_part$i.qza" ] || [ ! -s "NCBI_TUFA_tax_part$i.qza" ]; then
+      echo "   Tranche $i : $P"
+      qiime rescript get-ncbi-data \
+        --p-query "(tufA[ALL] NOT bacteria[ORGN]) AND ($P[PDAT])" \
+        --o-sequences "NCBI_TUFA_seqs_part$i.qza" --o-taxonomy "NCBI_TUFA_tax_part$i.qza"
+    fi
+    MERGE_SEQS+=(--i-data "NCBI_TUFA_seqs_part$i.qza")
+    MERGE_TAX+=(--i-data "NCBI_TUFA_tax_part$i.qza")
+  done
+  qiime feature-table merge-seqs "${MERGE_SEQS[@]}" --o-merged-data NCBI_TUFA_seqs.qza
+  qiime feature-table merge-taxa "${MERGE_TAX[@]}" --o-merged-data NCBI_TUFA_tax.qza
 fi
 
 echo "== Terminé. Références disponibles :"
